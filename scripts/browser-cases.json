@@ -1,0 +1,149 @@
+[
+  {
+    "name": "start, previous/next and resume by module",
+    "steps": [
+      {
+        "op": "click",
+        "selector": "a.primary[href='#AWS01']"
+      },
+      {
+        "op": "text",
+        "selector": "#AWS01 h1",
+        "value": "Can one zone"
+      },
+      {
+        "op": "click",
+        "selector": "#AWS01 [data-next]"
+      },
+      {
+        "op": "attribute",
+        "selector": "#resume",
+        "name": "href",
+        "value": "#AWS02"
+      },
+      {
+        "op": "click",
+        "selector": "#AWS02 .turn a[href='#AWS01']"
+      },
+      {
+        "op": "attribute",
+        "selector": "#resume",
+        "name": "href",
+        "value": "#AWS01"
+      }
+    ]
+  },
+  {
+    "name": "theme and evidence affect the next task",
+    "steps": [
+      {
+        "op": "click",
+        "selector": "#theme"
+      },
+      {
+        "op": "attribute",
+        "selector": "html",
+        "name": "data-theme",
+        "value": "dark"
+      },
+      {
+        "op": "click",
+        "selector": "#theme"
+      },
+      {
+        "op": "attribute",
+        "selector": "html",
+        "name": "data-theme",
+        "value": "light"
+      },
+      {
+        "op": "click",
+        "selector": "#done"
+      },
+      {
+        "op": "fill",
+        "selector": "#notes",
+        "value": "Observed four unserved"
+      },
+      {
+        "op": "click",
+        "selector": "#save"
+      },
+      {
+        "op": "text",
+        "selector": "#next-task",
+        "value": "Next task:"
+      },
+      {
+        "op": "click",
+        "selector": "#export"
+      }
+    ]
+  },
+  {
+    "name": "native answer disclosure",
+    "steps": [
+      {
+        "op": "click",
+        "selector": "#AWS01 details summary"
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS01 details",
+        "name": "open",
+        "value": ""
+      },
+      {
+        "op": "click",
+        "selector": "#AWS01 details summary"
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS01 details",
+        "name": "open",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "contents link opens the mobile menu and week index filters",
+    "steps": [
+      {
+        "op": "click",
+        "selector": "a.primary[href='#AWS01']"
+      },
+      {
+        "op": "click",
+        "selector": "#AWS01 .turn a[href='#contents']"
+      },
+      {
+        "op": "attribute",
+        "selector": "#menu",
+        "name": "open",
+        "value": ""
+      },
+      {
+        "op": "fill",
+        "selector": "#week",
+        "value": "7"
+      },
+      {
+        "op": "attribute",
+        "selector": "#menu li[data-week='6']",
+        "name": "hidden",
+        "value": ""
+      },
+      {
+        "op": "attribute",
+        "selector": "#menu li[data-week='7']",
+        "name": "hidden",
+        "value": null
+      },
+      {
+        "op": "fill",
+        "selector": "#week",
+        "value": "all"
+      }
+    ]
+  }
+]

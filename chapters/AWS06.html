@@ -1,0 +1,14 @@
+<header class="hero"><h1>Why can an allowed SYN still time out?</h1><p class="lede">The reply route is now correct. Find the gate that sees PostgreSQL source port 5432 but must allow destination port 49152.</p></header>
+<section aria-labelledby="aws06-packets"><h2 id="aws06-packets">Follow the ports in both directions</h2>
+<p>A security group (SG) is a stateful allow policy at an eligible network interface; tracked replies need no matching reverse allow rule. A network ACL is a stateless ordered allow/deny policy at a subnet boundary. It evaluates each direction independently, stops at the first matching rule and otherwise denies. SG identity references relate interfaces; ACL rules use network prefixes, protocol and port conditions.</p><p>Trace <code>10.42.11.17:49152 → 10.42.22.19:5432</code>. The worker SG allows egress and DB SG allows inbound 5432 from workers. Worker outbound and DB inbound ACLs allow destination 5432. Reverse the tuple: DB outbound and worker inbound ACLs must allow destination 49152. Allowing TCP 5432 both ways is not symmetric. Check the real client allocator or configure its ephemeral range before enforcing a narrow return policy.</p><p>A SYN-ACK denied at an ACL cannot complete a handshake even if both routes and SG tracking are valid. Measure at the appropriate boundaries and compare the precise address/port/protocol tuple; a flow log accept is not evidence of application receipt. An explicit refusal points toward the listener instead. See <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html">network ACL behavior</a>.</p>
+</section>
+<section class="lab" aria-labelledby="aws06-lab"><h2 id="aws06-lab">Experiment · deny the ephemeral reply</h2>
+<p>Work from the repository root with Python 3.10+. Allow 8 minutes. Forward and SG reply paths are fixed allows. Compare 32768–60999 with a 5432-only return rule. Predict the gate that changes.</p>
+<pre tabindex="0" aria-label="AWS06 experiment commands"><code>python3 labs/models.py AWS06 baseline
+python3 labs/models.py AWS06 fault
+python3 labs/models.py AWS06 repair</code></pre>
+<p>The fault preserves outbound and SG allow but gives <code>acl_reply_port: 49152</code> and ACL deny. A changed SG decision would refute the controlled-fault setup. Repair restores ACL allow. The model omits connection expiry, exact ACL priority and second-subnet rules.</p>
+<p>Runs are independent and use no credentials or network. Rerun baseline to reset; no resources or files were created.</p>
+<details data-object="disclosure" data-source="aws06-answer"><summary>Transfer: the client picks 62001 after repair. Does tracking save it?</summary><p>No. 62001 is outside the modeled range. Align the real allocator and both subnet policies. SG state does not bypass ACLs.</p></details>
+<p><strong>Evidence:</strong> Keep both tuples and four boundary ACL decisions. Next, trace the distinct connections at an ALB.</p>
+</section>

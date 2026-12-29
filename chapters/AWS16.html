@@ -1,0 +1,42 @@
+<header class="hero"><h1>Can we recover before the next ten-minute interval?</h1><p class="lede">The database can reconnect and the identity can refresh. Now put detection, failover, replay and independent validation on the same clock.</p></header>
+<section aria-labelledby="aws16-targets"><h2 id="aws16-targets">Budget availability and data loss separately</h2>
+<p>High availability reduces interruption during expected component faults. Disaster recovery reconstructs service and state after a larger loss or a logical mistake. A recovery time objective (RTO) is the maximum acceptable interruption for a stated scenario; a recovery point objective (RPO) is the acceptable data-loss boundary expressed as time relative to the incident. A 600-second objective is not a statement about actual AWS timings. In this drill set a strict delivery deadline at 600 seconds, and require zero unrecovered keys for the candidate interval; express a separate production RPO as a time bound and verify source retention covers it.</p>
+<p>At 12:00 lose zone A and start the clock. Detection takes 60 s, promotion and reconnect 120 s, replay 180 s and independent validation 180 s. They are serial here: 540 s, leaving 60 s, and both missed keys are restored. Stretch replay to 240 s: that reaches exactly 600 s, not a good delivery; if one key is still missing the data-loss gate fails independently. Trace why: the worker survived, but its replay source had lost a needed input. Fix inputs and throughput, not the deadline. If incoming work consumes all capacity, backlog cannot drain: at arrival rate 2/s and service rate 3/s, a 120-record backlog takes 120 s; at 2/s it never drains under constant arrival.</p>
+<p>Failover cannot recover evidence erased on both sides. Retain backups with independent access, encrypted objects and the correct keys, the expected schedule, and immutable source inputs for replay. Test a restore into a new isolated target. Verify complete ledger, amounts, independent reader, and next two on-time opportunities before declaring steady state. For trade-offs between backups, standby and active-active see <a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html">AWS disaster-recovery strategies</a>.</p>
+</section>
+<section aria-labelledby="aws16-objective"><h2 id="aws16-objective">Count misses, not failed attempts</h2>
+<p>For one source over a 30-day window, 6 intervals per hour × 24 × 30 = 4,320 opportunities. At 99.5% the real-valued failure budget is 21.6. You can miss 21 whole opportunities: 4,299/4,320 ≈ 99.514%. At 22, 4,298/4,320 ≈ 99.491%, below objective even if a dashboard rounds it to 99.5%. With multiple sources, enumerate actual opportunities and decide whether to enforce the objective per source or across the fleet. The retry count is neither the numerator nor denominator. For a sibling example with longer study blocks see the <a data-sibling href="../sre-learn/index.html#setup">SRE lab preparation</a>.</p>
+</section>
+<section aria-labelledby="aws16-clock"><h2 id="aws16-clock">Plot against the deadline, not against server uptime</h2>
+<figure data-object="custom" data-source="recovery-timeline" id="recovery-diagram" aria-labelledby="recovery-heading">
+<strong id="recovery-heading">The same deadline admits 540 seconds, not 600</strong>
+<p class="scroll-hint">Scroll sideways to inspect the end of the timeline.</p>
+<div class="obj-scroll" role="region" tabindex="0" aria-label="Scrollable recovery timing comparison">
+<svg class="obj-svg" role="img" viewBox="0 0 730 238" aria-labelledby="recovery-title recovery-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="recovery-title">Serial recovery timing by scenario</title><desc id="recovery-desc">A shared axis starts at zero. Both scenarios detect at 60 and reconnect at 180 seconds. Normal replay ends at 360 and validation at 540, before the deadline. Fault replay ends at 420 and validation at precisely the 600-second deadline.</desc>
+<rect class="boundary" x="70" y="61" width="54" height="42"/><rect class="node" x="124" y="61" width="108" height="42"/><rect class="boundary" x="232" y="61" width="162" height="42"/><rect class="node" x="394" y="61" width="162" height="42"/>
+<rect class="boundary" x="70" y="123" width="54" height="42"/><rect class="node" x="124" y="123" width="108" height="42"/><rect class="boundary" x="232" y="123" width="216" height="42"/><rect class="node" x="448" y="123" width="162" height="42"/>
+<path class="deadline" d="M610 39 V184"/><path class="edge" d="M70 184 H610"/>
+<text x="7" y="86">Normal</text><text x="7" y="148">Fault</text>
+<text x="75" y="86" class="small">Detect</text><text x="75" y="148" class="small">Detect</text>
+<text x="143" y="86">Reconnect</text><text x="143" y="148">Reconnect</text>
+<text x="280" y="86">Replay 180 s</text><text x="281" y="148">Replay 240 s</text>
+<text x="430" y="86">Validate</text><text x="486" y="148">Validate</text>
+<text x="532" y="31">Strict deadline</text>
+<text x="70" y="206" text-anchor="middle">0</text><text x="124" y="206" text-anchor="middle">60</text>
+<text x="232" y="206" text-anchor="middle">180</text><text x="394" y="206" text-anchor="middle">360</text>
+<text x="448" y="206" text-anchor="middle">420</text><text x="556" y="206" text-anchor="middle">540</text>
+<text x="610" y="206" text-anchor="middle">600</text><text x="649" y="206">seconds</text>
+</svg></div>
+<figcaption>Equal time occupies equal width. The fault reaches the line and also loses an input; meeting the time bound alone would not recover missing keys. Stages are serial assumptions, not measured AWS timings.</figcaption></figure>
+<p>In a rehearsal, record the first failed consumer observation and the first complete recovery observation. Measure DNS/connection recovery separately from validated replay so repeated operator checks do not accidentally stop the timer early. Overlap validation only if it can independently observe the relevant stage of publication.</p></section>
+<section class="lab" aria-labelledby="aws16-lab"><h2 id="aws16-lab">Experiment · exhaust the deadline and a replay input</h2>
+<p>Work from the repository root with Python 3.10+. Allow 15 minutes. Four stage durations and two missing inputs are fixed in the fixture. Predict the strict deadline outcome and missing keys independently.</p>
+<pre tabindex="0" aria-label="AWS16 experiment commands"><code>python3 labs/models.py AWS16 baseline
+python3 labs/models.py AWS16 fault
+python3 labs/models.py AWS16 repair</code></pre>
+<p>Baseline 540 s, before true, 0 unrecovered. Fault 600 s, before false, 1 unrecovered; a passing 600 s would falsify the strict deadline. Repair returns 540 and both keys. Output is deterministic model time, not a stopwatch. Repeat with your own serial or overlapping dependencies on paper and state what concurrency you assume.</p>
+<p>Runs are independent and use no credentials or network. Rerun baseline to reset; no resources or files were created.</p>
+<details data-object="disclosure" data-source="aws16-answer"><summary>Transfer: one key is missing after 540 seconds but a third attempt finishes at 599. Good?</summary><p>Only if the complete correct output including that key is independently visible before 600. A commit at 599 with validation first observed at 600 is not evidence it met the deadline. The short deadline does not justify a false measurement.</p></details>
+<p><strong>Evidence:</strong> Keep stage timestamps, missing-key reconciliation and the 21/22 calculation. Next, move one client outside the Region’s VPC routing boundary.</p>
+</section>

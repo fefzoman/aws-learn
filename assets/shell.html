@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS architecture and operations · Fieldnotes</title>
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="#home">aws-learn <span>/</span> Fieldnotes</a>
+<button id="theme" type="button" aria-pressed="false" hidden>Dark theme</button></header>
+<div class="layout">
+<aside><details id="menu" open><summary id="contents">Course contents</summary>
+<nav aria-label="Course contents"><a href="#home">Overview</a> · <a href="#tracker">Tracker</a>
+<label id="filter-label" hidden>Week index <select id="week"><option value="all">All modules</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="+">Further study</option></select></label>
+<!--CONTENTS-->
+<p><a href="#integrated">Integrated assessment</a></p></nav></details></aside>
+<main id="main" tabindex="-1">
+<header class="hero" id="home"><p class="eyebrow">Month 2 · Weeks 6 and 7 · AWS architecture and operations</p>
+<h1>Keep a ten-minute <em>delivery promise.</em></h1>
+<p class="lede">Follow one ingestion service through failure domains, request paths, temporary identity, storage and recovery. Build a design you can defend with evidence, not a service catalog.</p>
+<p><a class="primary" href="#AWS01">Start AWS01</a> <a href="#AWS01" id="resume">Resume</a> · <a href="#tracker">Track progress</a></p></header>
+<section aria-labelledby="paths"><h2 id="paths">Choose your path</h2>
+<p><strong>Full course:</strong> follow all module IDs in order. <strong>Intensive:</strong> follow Week 6 then Week 7 in the contents; skip the + modules without skipping any numbered-week prerequisites. Previous and Next always follow the full order.</p>
+<p><strong>Entry point:</strong> you know Linux networking, containers, the IAM basics and how to read a cloud diagram. Bring Python 3.10+ for the local experiments. Run commands from the repository root. The labs need no AWS login and the site works directly from disk. <a href="README.md">Setup and verification</a>.</p>
+<p id="next-task" aria-live="polite">Next task: open AWS01 and predict capacity after losing zone A.</p></section>
+<section id="tracker" aria-labelledby="progress-title"><h2 id="progress-title">Personal evidence tracker</h2>
+<p>Keep notes separate from proof: a simulation is not evidence of effective AWS access or failover. Changes save when you leave a field. Only record <em>live evidence noted</em> when you have independently executed and documented the optional test; this site cannot validate it.</p>
+<noscript><p>JavaScript is off. Keep notes and completion in a local text file.</p></noscript>
+<form id="progress" hidden>
+<label>Module <select id="module"></select></label>
+<label><input id="done" type="checkbox"> Lesson complete</label>
+<label>Lab status <select id="lab-status"><option value="not-run">Not run</option><option value="simulated">Local / simulated evidence</option><option value="live-noted">Live evidence noted (self-reported)</option></select></label>
+<label>Notes (no secrets) <textarea id="notes" rows="4" maxlength="8000"></textarea></label>
+<button id="save" type="submit">Save evidence</button> <button id="export" type="button">Export JSON</button>
+<label>Import JSON (replaces tracker after confirmation) <input id="import" type="file" accept=".json,application/json"></label>
+</form><p id="status" role="status"></p></section>
+<!--CHAPTERS-->
+<!--INTEGRATED-->
+<footer><a href="#home">Back to overview ↑</a></footer>
+</main></div></body></html>

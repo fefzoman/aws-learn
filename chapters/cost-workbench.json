@@ -1,0 +1,22 @@
+{
+  "id":"network",
+  "title":"Networking portion only",
+  "assumptions":"Synthetic cost units; both designs span the same AZs and retain the S3 gateway path. Leave measured NAT usage blank to see the unknown state.",
+  "inputs":[
+    {"id":"zones","label":"Availability Zones","unit":"AZs","default":2,"min":1,"max":10,"integer":true},
+    {"id":"hours","label":"Run time per zone","unit":"h","default":720,"min":0},
+    {"id":"services","label":"Interface services per AZ","default":1,"min":1,"max":100,"integer":true},
+    {"id":"nat_hours","label":"NAT rate","unit":"units/AZ-h","default":0.04,"min":0},
+    {"id":"interface_hours","label":"Interface rate","unit":"units/AZ-h/service","default":0.01,"min":0},
+    {"id":"nat_bytes","label":"NAT processed usage","unit":"GiB","optional":true,"default":20,"min":0},
+    {"id":"interface_bytes","label":"Combined interface usage","unit":"GiB","default":20,"min":0},
+    {"id":"nat_rate","label":"NAT processing rate","unit":"units/GiB","default":0.04,"min":0},
+    {"id":"interface_rate","label":"Interface processing rate","unit":"units/GiB","default":0.01,"min":0}
+  ],
+  "outputs":[
+    {"id":"nat","label":"NAT subtotal","unit":"units","expr":"zones * hours * nat_hours + nat_bytes * nat_rate if known(nat_bytes) else None","unknown":"Enter measured NAT usage"},
+    {"id":"endpoints","label":"Endpoint subtotal","unit":"units","expr":"zones * hours * services * interface_hours + interface_bytes * interface_rate"},
+    {"id":"difference","label":"Endpoints minus NAT","unit":"units","expr":"endpoints - nat if known(nat) else None","unknown":"Comparison unavailable"}
+  ],
+  "bars":[{"label":"Networking sub-totals on a shared scale","fields":["nat","endpoints"]}]
+}

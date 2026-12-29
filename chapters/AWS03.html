@@ -1,0 +1,17 @@
+<header class="hero"><h1>Which account can erase the evidence?</h1><p class="lede">A role can be scoped in a workload account. What stops a compromised deployer from changing both the worker and the evidence investigators need?</p></header>
+<section aria-labelledby="aws03-ownership"><h2 id="aws03-ownership">Separate custody, then grant a narrow bridge</h2>
+<p>An account is a resource and administrative boundary. Organizations groups member accounts into organizational units (OUs) for common control. Keep ingestion and PostgreSQL in a workload account, network attachments and DNS forwarding under shared services if centrally managed, and evidence in a separate audit account. The management account operates the organization, not jobs. Grant evidence writes without granting destination ownership. An incident reader assumes a separately scoped read role; audit deletion belongs to a different, reviewed path.</p>
+</section>
+<section aria-labelledby="aws03-ceiling"><h2 id="aws03-ceiling">A guardrail is not a grant</h2>
+<p>A service control policy (SCP) limits affected member-account identities; it neither grants permissions nor constrains principals in the management account. A resource control policy (RCP) limits access to supported resources on the other side of the request. Read <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">SCP scope and exceptions</a> and <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.html">organization authorization policies</a>.</p><p>An old deployer can delete its workload log group because its identity policy and organizational ceiling allow it. A canary OU gets an explicit deny and the same request stops working. Remove the overly broad role grant before rolling back the test guardrail: deletion remains denied. Two independent controls are not two grants. A root-level change can disable tooling and emergency actions; test expected allow and deny paths in a canary account with a rollback outside the affected scope.</p>
+</section>
+<section class="lab" aria-labelledby="aws03-lab"><h2 id="aws03-lab">Experiment · exercise the ceiling, then remove the grant</h2>
+<p>Work from the repository root with Python 3.10+. Allow 9 minutes. Input: one action, one identity allow bit and one guardrail bit. No resource grants or exceptions. Predict access in all three cases.</p>
+<pre tabindex="0" aria-label="AWS03 experiment commands"><code>python3 labs/models.py AWS03 baseline
+python3 labs/models.py AWS03 fault
+python3 labs/models.py AWS03 repair</code></pre>
+<p>Baseline is true/true/allowed. Fault is true/false/denied; a permitted delete would falsify the ceiling. Repair is false/true/denied: evidence protection persists without the canary guardrail.</p>
+<p>Runs are independent and use no credentials or network. Rerun baseline to reset; no resources or files were created.</p>
+<details data-object="disclosure" data-source="aws03-answer"><summary>Transfer: the SCP permits reading; the incident role has no grant. Can it query?</summary><p>No. Give the reader a narrowly scoped grant and the necessary cross-account access path. Confirm that the separate deletion identity remains unavailable to the reader.</p></details>
+<p><strong>Evidence:</strong> Record the account owner, role, ceiling, action and decision. Next, account placement alone tells us nothing about packet routes.</p>
+</section>

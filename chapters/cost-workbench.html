@@ -1,0 +1,6 @@
+<header class="hero"><p class="eyebrow">AWS18 · Optional workbench</p><h1>When do several private endpoints cost more than NAT?</h1><p>Vary only the networking portion that changes across the two designs. Do not enter a design you cannot run: an endpoint-only design cannot reach arbitrary public services. <a href="index.html#AWS18">Return to AWS18</a>.</p></header>
+<section class="chapter" aria-labelledby="compare"><h2 id="compare">Compare marginal networking cost</h2>
+<p>The defaults are synthetic and do not quote AWS. They model one interface service in both AZs, with the S3 gateway endpoint already installed for both designs. Hours are per AZ and data is aggregate across AZs and all interfaces, not multiplied by service count. The calculation excludes common costs, cross-zone transfer and destination charges. Replace unit rates together with actual rates for the same Region, date and units; use the CLI model for the worked full subtotal.</p>
+<div data-calculator-slot="network"></div>
+<p>A negative endpoint-minus-NAT result means cheaper endpoints under these assumptions. Break-even is an algebraic comparison, not a recommendation to delete your fallback. If the endpoint bill is cheaper, validate service coverage, failure domains and authorization separately.</p>
+</section>
