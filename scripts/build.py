@@ -1,16 +1,51 @@
-"""Assemble the portable one-file reading path from stable curriculum IDs."""
+"""Build the offline HTML reader from the ordered lesson metadata and HTML fragments."""
 import argparse
 from html import escape
 from pathlib import Path
-import re
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def course():
-    return [tuple(map(str.strip, match)) for match in re.findall(
-        r"^\| (AWS\d\d) \| ([67+]) \| ([^|]+) \| ([^|]+) \|$",
-        (ROOT / "CURRICULUM.md").read_text(), re.M)]
+    # Stable ID, intensive week (+ for optional study), title, practical outcome.
+    return [
+        ('AWS01', '6', 'Regions and Availability Zones',
+         'Mark shared dependencies and trace the impact of losing one zone.'),
+        ('AWS02', '6', 'IAM and STS',
+         'Trace role assumption, temporary credentials and effective permissions to a single object.'),
+        ('AWS03', '+', 'Organizations and accounts',
+         'Separate workloads, shared services and audit access. Review organizational guardrails.'),
+        ('AWS04', '6', 'VPC design',
+         'Allocate CIDRs and subnets. Derive the route taken in each direction.'),
+        ('AWS05', '6', 'Internet and private access',
+         'Compare Internet Gateway, NAT and VPC endpoint paths and recurring costs.'),
+        ('AWS06', '6', 'Traffic filtering',
+         'Explain a denied connection using security groups, network ACLs and return traffic.'),
+        ('AWS07', '6', 'DNS and balancing',
+         'Trace Route 53, load balancer, target health and the application listener.'),
+        ('AWS08', '+', 'EC2 and Auto Scaling',
+         'Design an AMI replacement and reason about instance bootstrap and warm-up.'),
+        ('AWS09', '7', 'EBS, EFS and S3',
+         'Choose block, shared file or object storage by durability, access scope and recovery needs.'),
+        ('AWS10', '7', 'EKS, ECS and Fargate',
+         'Compare scheduling, workload identity, networking and operational ownership for the worker.'),
+        ('AWS11', '+', 'Lambda and events',
+         'Bound concurrency and define a retry and failure destination for an event consumer.'),
+        ('AWS12', '7', 'RDS and Aurora',
+         'Distinguish failover, replicas and point-in-time recovery. Define the client reconnection test.'),
+        ('AWS13', '+', 'SQS, SNS, EventBridge and MSK',
+         'Select queueing, fan-out, event routing or retained streams by replay and ordering requirements.'),
+        ('AWS14', '7', 'CloudWatch and CloudTrail',
+         'Correlate a workload metric with an API audit event and record the unanswered questions.'),
+        ('AWS15', '7', 'KMS and Secrets Manager',
+         'Trace key authorization and design secret rotation with a working rollback.'),
+        ('AWS16', '7', 'High availability and recovery',
+         'Budget detection, failover, replay and validation against recovery time and data-loss targets.'),
+        ('AWS17', '+', 'Cross-account and hybrid networks',
+         'Trace on-premises traffic, DNS and cross-account trust to a private service.'),
+        ('AWS18', '7', 'Cost and operation',
+         'Estimate idle compute, NAT, storage, transfer and logging costs. Compare two designs.'),
+    ]
 
 
 def contents_list(rows):

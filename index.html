@@ -25,8 +25,12 @@
 <p><a class="primary" href="#AWS01">Start AWS01</a> <a href="#AWS01" id="resume">Resume</a> · <a href="#tracker">Track progress</a></p></header>
 <section aria-labelledby="paths"><h2 id="paths">Choose your path</h2>
 <p><strong>Full course:</strong> follow all module IDs in order. <strong>Intensive:</strong> follow Week 6 then Week 7 in the contents; skip the + modules without skipping any numbered-week prerequisites. Select your study route in Contents. Previous, Next, Resume and Next task then follow that route. Direct bookmarks still work for every lesson. Without JavaScript, follow the numbered weeks in the contents.</p>
-<p><strong>Entry point:</strong> you know Linux networking, containers, the IAM basics and how to read a cloud diagram. Bring Python 3.10+ for the local experiments. Run commands from the repository root. The labs need no AWS login and the site works directly from disk. <a href="README.md">Setup and verification</a>.</p>
+<p><strong>Entry point:</strong> you know Linux networking, containers, the IAM basics and how to read a cloud diagram. Bring Python 3.10+ for the local experiments. Run commands from the repository root. The labs need no AWS login and the site works directly from disk. Check the local fixtures with <code>make verify</code>.</p>
 <p><strong>Week 6:</strong> use the chapter checkpoints from AWS01 to AWS07. Keep one two-direction request worksheet; close the block with a prediction and one trace from tickets 01–03. <strong>Week 7:</strong> extend the same worksheet from AWS09 to AWS18 with publication and recovery evidence. Reuse the AWS12 ledger and AWS15 read-back in the integrated runbook; do not rebuild them for each failure. Save the remaining blind tickets and extended drills for full-route study.</p>
+<details><summary>What to demonstrate in the integrated lab</summary>
+<p>Design two-zone private compute, PostgreSQL, encrypted object storage, workload identity, monitoring and backup. Diagnose blind identity, path and permission evidence, verify scoped repairs, then model zone loss under load and secret rotation with rollback.</p>
+<p><strong>Pass criteria</strong> · Submit an architecture diagram, route and permission matrix, cost assumptions and a timed recovery plan. Label simulated findings and list the live tests for effective access and failover.</p>
+</details>
 <p id="next-task" aria-live="polite">Next task: open AWS01 and predict capacity after losing zone A.</p></section>
 <section id="tracker" aria-labelledby="progress-title"><h2 id="progress-title">Personal evidence tracker</h2>
 <p>Keep notes separate from proof: a simulation is not evidence of effective AWS access or failover. Changes save when you leave a field. Only record <em>live evidence noted</em> when you have independently executed and documented the optional test; this site cannot validate it.</p>
@@ -457,7 +461,65 @@ python3 labs/models.py AWS18 repair</code></pre>
 python3 labs/capstone.py 01
 python3 labs/capstone.py 01 --probe</code></pre>
 <p>Restore one baseline field at a time with <code>--restore FIELD</code>; repeat the option for compatible repairs. For example, to test whether the clock is relevant add <code>--restore now</code>. With <code>--verify</code>, rerun the same repaired case through Put, independent Get, exact fixture bytes and a time witness. The negative read in <code>unrelated_prefix</code> must specifically stop at <code>object</code>, not at a still-broken route or key. One ticket requires two passes: show the first refusal, repair only that boundary, record the newly visible refusal, and only then repair the second. No runs write files or use credentials; omit the restoration options to reset.</p>
-<p><a href="labs/answer-key.md">Separate worked answer key</a> (open after the prediction). Per ticket: one point per supporting observation (two points), one for a disproved alternative, one for the smallest repair, one for a valid independent read plus the intended negative. For the layered ticket, require both intermediate refusals, in order, before awarding the repair point.</p>
+<details><summary>Check the seven incident tickets after recording your predictions</summary>
+<p>Run from the repository root with Python 3.10+. For each row, run <code>python3 labs/capstone.py NUMBER --verify --restore FIELD</code> with the listed field (repeat the option for 07). Each repaired run must show <code>delivery_gate: true</code>, Get through the key boundary, and a different-prefix Get denied specifically at the object boundary. No files or credentials are created. Predictions should precede the modeled probe.</p>
+<div style="overflow-x:auto"><table>
+<thead>
+<tr class="header">
+<th>Ticket</th>
+<th>Two supporting observations</th>
+<th>Alternative to falsify</th>
+<th>Smallest fixture repair</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>No session returned; caller is default/worker rather than inventory/writer.</td>
+<td>S3 prefix denial requires a signed request that never happened.</td>
+<td>Restore <code>caller</code>: correct the workload association, not trust for the default account.</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>Cached session exists; observation time 900 equals expiration 900.</td>
+<td>Missing trust would block issuance, not leave a previously issued session.</td>
+<td>Restore <code>now</code> for the fresh-relative-clock scenario; in a service refresh the credential.</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>No HTTP response; endpoint table picks blackhole /24 over local /16 on return.</td>
+<td>Endpoint 403 needs an HTTP exchange; forward route alone does not prove TCP.</td>
+<td>Restore <code>return_routes</code>, preserving the broad local route.</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>TLS connects; Get is absent from the endpoint’s allow-list even though the role allows the prefix.</td>
+<td>A different role grant does not alter the endpoint gate. The missing audit event alone decides nothing.</td>
+<td>Restore <code>endpoint_actions</code> for the approved Get path.</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Put landed under orders; reader requests customers, outside its literal grant.</td>
+<td>Key policy is not reached; widening KMS would not fix Get.</td>
+<td>Restore <code>object_key</code> to the intended pointer; do not expand access.</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>Publisher Put succeeded; reader’s request passes object authorization but key access lacks Decrypt.</td>
+<td>GenerateDataKey success says nothing about a different caller and operation.</td>
+<td>Restore <code>key_access</code> only for the reader on inventory-key.</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Initial connection times out with a /24 return blackhole; after restoring the return path, the exact same reader reaches the key check and fails.</td>
+<td>A route-only diagnosis cannot predict a working read after transport is restored.</td>
+<td>First restore <code>return_routes</code> and run <code>--probe</code>; then restore <code>key_access</code> too and run <code>--verify</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For 07 the expected progression is transport denial → key denial → independent delivery pass with unrelated prefix still denied. If the follow-up read uses a different object, principal or schedule, it is not an independent verification of the original result.</p>
+</details>
+<p>Per ticket: one point per supporting observation (two points), one for a disproved alternative, one for the smallest repair, one for a valid independent read plus the intended negative. For the layered ticket, require both intermediate refusals, in order, before awarding the repair point.</p>
 <h3>Permission matrix · fixed reference request</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Reference permission matrix"><table>
 <thead><tr><th scope="col">Actor</th><th scope="col">Session and action</th><th scope="col">Object and endpoint</th><th scope="col">Key</th></tr></thead>
@@ -495,7 +557,14 @@ python3 labs/replay.py --conflict</code></pre>
 <li><strong>Restore:</strong> use the retained test backup to validate restoration into an isolated target before cutover. Compare keys and sums, and distinguish valid transactions after the restore point from corruption. Recover those legitimate keys from the replay source. Test owners must approve any reconfiguration separately.</li>
 <li><strong>Cost and exit:</strong> expect metered DB and standby hours, storage/backup, load balancer, NAT/endpoint hours and bytes, S3 and KMS requests, data-event and log ingestion/retention, and transfer. Estimate these before approval using current Region-specific rates. Delete only lab-owned payload versions, restores and any separately provisioned lab resources with the teardown owner; verify there are no retained billable volumes, endpoints, addresses, snapshots or logs outside the agreed retention. Do not delete shared keys or disable logging to clean up.</li>
 </ol>
-<p>The optional <a href="README.md">read-only smoke command</a> checks a pre-seeded object only. It cannot accept the wider protocol. After you finish, use the tracker to save evidence and the next unverified assumption.</p>
+<details><summary>Optional read-only check in a disposable account</summary>
+<p>This is a separate integration smoke test, not called by <code>make verify</code>. Read the <a href="#live">prerequisites and cost/teardown protocol</a> first. In an owned disposable test account, have the operator pre-seed an SSE-KMS object with the exact bytes from <a href="labs/records.txt">labs/records.txt</a> under <code>aws-learn-lab/</code>. Configure an explicit AWS CLI v2 profile with temporary credentials for an independent reader (<strong>same account as the bucket</strong>). Grant only Get on that object and Decrypt on the intended key through the intended S3 path. Use real values only when authorized:</p>
+<pre class="sh"><code>python3 labs/live_read.py --owned-disposable --profile YOUR_TEST_PROFILE \
+  --account YOUR_12_DIGIT_TEST_ACCOUNT --region YOUR_TEST_REGION \
+  --bucket YOUR_DISPOSABLE_BUCKET --key aws-learn-lab/fixture.txt</code></pre>
+<p>This may incur a small number of request, KMS and transfer charges; there are no cloud writes. It checks the caller and expected bucket owner and deletes only its own temporary download. Use a small pre-seeded fixture; do not target unknown content. This smoke does not test a deny, client reconnection, freshness, the cryptographic key identity, route selection or failover.</p>
+</details>
+<p>The optional read-only command checks a pre-seeded object only. It cannot accept the wider protocol. After you finish, use the tracker to save evidence and the next unverified assumption.</p>
 </section>
 
 <footer><a href="#home">Back to overview ↑</a></footer>
