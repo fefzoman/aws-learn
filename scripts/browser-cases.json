@@ -145,5 +145,94 @@
         "value": "all"
       }
     ]
+  },
+  {
+    "name": "intensive navigation skips optional IDs",
+    "steps": [
+      {
+        "op": "click",
+        "selector": "#AWS01 .turn a[href='#contents']"
+      },
+      {
+        "op": "fill",
+        "selector": "#mode",
+        "value": "intensive"
+      },
+      {
+        "op": "visible",
+        "selector": "#intensive-contents",
+        "value": true
+      },
+      {
+        "op": "visible",
+        "selector": "#full-contents",
+        "value": false
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS02 [data-next]",
+        "name": "href",
+        "value": "#AWS04"
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS04 [data-prev]",
+        "name": "href",
+        "value": "#AWS02"
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS07 [data-next]",
+        "name": "href",
+        "value": "#AWS09"
+      },
+      {
+        "op": "click",
+        "selector": "#AWS07 [data-next]"
+      },
+      {
+        "op": "attribute",
+        "selector": "#resume",
+        "name": "href",
+        "value": "#AWS09"
+      }
+    ]
+  },
+  {
+    "name": "intensive mode and resume survive a new page load",
+    "steps": [
+      {
+        "op": "attribute",
+        "selector": "#resume",
+        "name": "href",
+        "value": "#AWS09"
+      },
+      {
+        "op": "click",
+        "selector": "#AWS09 .turn a[href='#contents']"
+      },
+      {
+        "op": "value",
+        "selector": "#mode",
+        "value": "intensive"
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS07 [data-next]",
+        "name": "href",
+        "value": "#AWS09"
+      },
+      {
+        "op": "fill",
+        "selector": "#mode",
+        "value": "full"
+      },
+      {
+        "op": "attribute",
+        "selector": "#AWS07 [data-next]",
+        "name": "href",
+        "value": "#AWS08"
+      }
+    ]
   }
 ]

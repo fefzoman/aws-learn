@@ -1,8 +1,12 @@
 """Offline models. None emulate the AWS control or data plane."""
 import argparse
 import json
-from ipaddress import ip_address, ip_network
-from pathlib import Path
+if __package__:
+    from .delivery import RECORDS, evidence, instant, rows, valid_rows
+    from .request_path import load, lookup, trace
+else:
+    from delivery import RECORDS, evidence, instant, rows, valid_rows
+    from request_path import load, lookup, trace
 
 
 def zones(case):
@@ -14,11 +18,13 @@ def zones(case):
 
 
 def identity(case):
-    now = 901 if case == "fault" else 100
-    expires = 900
-    trust = True  # Only the intended worker is issued a session in this scenario.
-    return {"issued": trust, "put_object": trust and now < expires,
-            "reason": "expired session" if now >= expires else "allowed in fixture"}
+    request = load("request")["writer"]
+    if case == "fault":
+        request["now"] = 901
+    result = trace(request)
+    return {**result, "issued": any(event["boundary"] == "issuance" and event["verdict"] == "pass"
+                                    for event in result["trace"]),
+            "put_object": result["allowed"]}
 
 
 def organization(case):
@@ -26,12 +32,6 @@ def organization(case):
     guardrail_allow = case != "fault"
     return {"role_allows_delete": identity_allow, "guardrail_allows_delete": guardrail_allow,
             "delete_allowed": identity_allow and guardrail_allow}
-
-
-def lookup(address, routes):
-    matches = [(network.prefixlen, target) for prefix, target in routes.items()
-               if ip_address(address) in (network := ip_network(prefix))]
-    return max(matches)[1] if matches else "no route"
 
 
 def routes(case):
@@ -73,11 +73,10 @@ def refresh(case):
 
 
 def storage(case, fixture=None):
-    path = fixture or Path(__file__).with_name("records.txt")
-    rows = path.read_bytes().removesuffix(b"\n").split(b"\n")
-    if case == "fault" and len(rows) > 1:
-        rows[-1] = rows[0]
-    return {"rows": len(rows), "valid": sorted(rows) == [b"101", b"102", b"103"],
+    records = rows((fixture or RECORDS).read_bytes())
+    if case == "fault" and len(records) > 1:
+        records[-1] = records[0]
+    return {"rows": len(records), "valid": valid_rows(records),
             "freshness_proved": False}
 
 
@@ -113,28 +112,53 @@ def reconnect(case):
 
 
 def telemetry(case):
-    missed = {"source": "orders", "interval": "12:00Z", "request": "put-7"}
+    missed = {"source": "orders", "interval": "2030-01-01T12:00:00Z", "request": "put-7"}
     events = [{"request": "put-7", "error": "AccessDenied"}]
     if case == "fault":
         events[0]["request"] = "put-8"
     matched = [event["error"] for event in events if event["request"] == missed["request"]]
-    return {"misses": 1, "linked_api_error": matched[0] if matched else None}
+    return {"misses": 1, "linked_api_error": matched[0] if matched else None,
+            "evidence": evidence(missed["source"], missed["interval"], "a1", None)}
 
 
 def rotation(case):
-    # Single-user rotation changes the backing password, not just its label.
-    current = "v1"
-    database = "v2" if case == "fault" else "v1"
-    return {"label": current, "database": database, "new_login": current == database,
+    # Existing sockets are not fresh authentication probes.
+    steps = [("initial", "v1", "v1")]
+    if case != "baseline":
+        steps += [("pending created", "v1", "v1"), ("set backing", "v1", "v2"),
+                  ("pending probe failed; current not advanced", "v1", "v2")]
+    if case == "repair":
+        steps += [("pause and restore backing", "v1", "v1"),
+                  ("evict cache and probe fresh login", "v1", "v1")]
+    _, current, database = steps[-1]
+    return {"steps": [{"step": step, "current": label, "database": backing,
+                       "fresh_current_login": label == backing} for step, label, backing in steps],
+            "label": current, "database": database, "new_login": current == database,
             "cached_v1_login": database == "v1"}
 
 
 def recovery(case):
-    stages = [60, 120, 240 if case == "fault" else 180, 180]
-    total = sum(stages)
-    replayed = 2 if case != "fault" else 1
-    return {"seconds": total, "before_next_interval": total < 600,
-            "unrecovered_keys": 2 - replayed}
+    inputs = load("recovery")
+    design = inputs["designs"]["lean" if case == "fault" else "reserve"]
+
+    def seconds(start, end):
+        return int((instant(end) - instant(start)).total_seconds())
+
+    incident = inputs["incident"]
+    total = seconds(incident, design["observed"])
+    missing = set(inputs["expected_keys"]) - set(design["restored_keys"])
+    first = design["next_observed"] if missing or total >= 600 else design["observed"]
+    return {"seconds": total, "before_next_interval": 0 <= total < 600,
+            "unrecovered_keys": len(missing), "surviving_slots": design["surviving_slots"],
+            "unserved_slots": max(0, inputs["demand_slots"] - design["surviving_slots"]),
+            "detection_s": seconds(incident, inputs["detected"]),
+            "promotion_s": seconds(inputs["detected"], inputs["promoted"]),
+            "reconnection_s": seconds(inputs["promoted"], inputs["reconnected"]),
+            "replay_s": seconds(inputs["reconnected"], design["replayed"]),
+            "reconciliation_s": seconds(design["replayed"], design["observed"]),
+            "rpo_gap_s": seconds(design["contiguous_recovery_point"], incident),
+            "rto_elapsed_s": seconds(incident, first), "first_fresh_utc": first,
+            "observation_utc": design["observed"]}
 
 
 def hybrid(case):

@@ -33,6 +33,6 @@ Follow module order for the complete course. For the intensive path, complete th
 
 ## Integrated lab
 
-Design two-zone private compute, PostgreSQL, object storage, workload identity, monitoring and backup. Model a route failure, a denied key and a lost zone.
+Design two-zone private compute, PostgreSQL, encrypted object storage, workload identity, monitoring and backup. Diagnose blind identity, path and permission evidence, verify scoped repairs, then model zone loss under load and secret rotation with rollback.
 
 **Pass criteria** · Submit an architecture diagram, route and permission matrix, cost assumptions and a timed recovery plan. Label simulated findings and list the live tests for effective access and failover.

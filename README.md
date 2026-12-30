@@ -11,7 +11,20 @@ python3 labs/models.py AWS01 repair
 make verify
 ```
 
-Use `make build` after editing the curriculum, chapter fragments or shell. Node is used for syntax checks, not the labs. See [plan.md](plan.md) for acceptance and versions. The numbered weeks are the intensive path; + modules are complete further study. Terraform implementation is covered elsewhere.
+Use `make build` after editing the curriculum, chapter fragments or shell. Node is used for syntax checks, not the labs. See [plan.md](plan.md) for acceptance and versions. Select **Intensive** in Contents to use the numbered weeks for Next, Resume and the next task. Checkpoints name the excerpt, experiment and evidence to keep. Full mode includes the + lessons. Terraform implementation is covered elsewhere.
+
+For the offline assessment, inspect a numbered ticket, predict its boundary,
+then run the probe and compare your evidence to the separate key:
+
+```sh
+python3 labs/capstone.py 07
+python3 labs/capstone.py 07 --probe
+```
+
+See the [integrated assessment](index.html#blind-cases) for scoped repair and
+read-back, the [timed runbook](index.html#timed-runbook), and the
+[delivery exchange example](labs/cases/delivery-v1.json). The JSON verdict is
+not the [raw fixture](labs/records.txt).
 
 The models make no AWS calls and do not verify AWS policy, timing, availability or prices. See the [integrated assessment](index.html#integrated) for the separate opt-in live verification protocol. Never run it on shared or production infrastructure.
 

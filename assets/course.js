@@ -51,11 +51,19 @@ function applyTheme() {
   get("theme").setAttribute("aria-pressed", String(state.theme === "dark"));
 }
 
+const modeKey = "aws-learn.route";
+const intensive = chapters.filter(chapter => chapter.dataset.week !== "+")
+  .sort((a, b) => Number(a.dataset.week) - Number(b.dataset.week)).map(chapter => chapter.id);
+let mode = "full";
+try { if (localStorage.getItem(modeKey) === "intensive") mode = "intensive"; }
+catch { /* Session-only route selection still works. */ }
+const route = () => mode === "intensive" ? intensive : ids;
+
 function updateResume() {
-  const id = state.last || ids[0];
+  const todo = route().find(chapter => !state.entries[chapter]?.done);
+  const id = route().includes(state.last) ? state.last : (todo || route()[0]);
   get("resume").href = "#" + id;
   get("resume").textContent = "Resume " + id;
-  const todo = ids.find(chapter => !state.entries[chapter]?.done);
   const task = get("next-task");
   const lab = todo && get(todo.toLowerCase() + "-lab");
   const link = document.createElement("a");
@@ -75,7 +83,7 @@ function visit() {
   const target = get(location.hash.slice(1));
   if (target?.id === "contents") get("menu").open = true;
   const chapter = target?.closest("article[data-week]");
-  if (chapter && chapter.id !== state.last) {
+  if (chapter && route().includes(chapter.id) && chapter.id !== state.last) {
     state.last = chapter.id;
     persist();
   }
@@ -96,6 +104,28 @@ get("week").onchange = () => {
   for (const row of get("menu").querySelectorAll("li[data-week]")) {
     row.hidden = week !== "all" && week !== row.dataset.week;
   }
+};
+function applyMode() {
+  get("mode").value = mode;
+  get("full-contents").hidden = mode === "intensive";
+  get("intensive-contents").hidden = mode === "full";
+  get("week").onchange();
+  for (const chapter of chapters) {
+    const index = route().indexOf(chapter.id);
+    const prev = index < 0 ? route().filter(id => id < chapter.id).at(-1) : route()[index - 1];
+    const next = index < 0 ? route().find(id => id > chapter.id) : route()[index + 1];
+    chapter.querySelector("[data-prev]").href = "#" + (prev || "home");
+    chapter.querySelector("[data-next]").href = "#" + (next || "integrated");
+  }
+  updateResume();
+}
+
+get("mode").onchange = () => {
+  mode = get("mode").value;
+  get("week").value = "all";
+  try { localStorage.setItem(modeKey, mode); }
+  catch { status("Study route could not be saved for reload."); }
+  applyMode();
 };
 get("module").onchange = loadModule;
 for (const link of document.querySelectorAll("[data-track]")) {
@@ -141,8 +171,9 @@ get("import").onchange = async event => {
 };
 
 if (matchMedia("(max-width: 760px)").matches) get("menu").open = false;
-for (const id of ["theme", "filter-label", "progress"]) get(id).hidden = false;
+for (const id of ["theme", "filter-label", "mode-label", "progress"]) get(id).hidden = false;
 applyTheme();
+applyMode();
 visit();
 get("module").value = state.last || ids[0];
 loadModule();

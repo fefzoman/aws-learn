@@ -1,0 +1,27 @@
+{
+  "incident": "2030-01-01T12:00:00Z",
+  "source": "orders",
+  "detected": "2030-01-01T12:01:00Z",
+  "promoted": "2030-01-01T12:02:20Z",
+  "reconnected": "2030-01-01T12:03:00Z",
+  "demand_slots": 12,
+  "expected_keys": ["k1", "k2"],
+  "designs": {
+    "lean": {
+      "surviving_slots": 8,
+      "replayed": "2030-01-01T12:07:00Z",
+      "observed": "2030-01-01T12:10:00Z",
+      "contiguous_recovery_point": "2030-01-01T11:50:00Z",
+      "restored_keys": ["k1"],
+      "next_observed": "2030-01-01T12:18:00Z"
+    },
+    "reserve": {
+      "surviving_slots": 14,
+      "replayed": "2030-01-01T12:06:00Z",
+      "observed": "2030-01-01T12:09:00Z",
+      "contiguous_recovery_point": "2030-01-01T12:00:00Z",
+      "restored_keys": ["k1", "k2"],
+      "next_observed": "2030-01-01T12:18:00Z"
+    }
+  }
+}

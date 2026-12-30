@@ -1,0 +1,74 @@
+{
+  "writer": {
+    "issued_at": 0,
+    "expires_at": 900,
+    "now": 100,
+    "object_key": "inventory/orders/2030-01-01T12:00:00Z/a1.txt",
+    "endpoint": "vpce-inventory",
+    "approved_endpoint": "vpce-inventory",
+    "endpoint_ip": "10.42.32.8",
+    "forward_routes": {
+      "10.42.0.0/16": "local"
+    },
+    "return_routes": {
+      "10.42.0.0/16": "local"
+    },
+    "identity_prefixes": [
+      "inventory/orders/"
+    ],
+    "bucket_denied_prefixes": [
+      "inventory/orders/quarantine/"
+    ],
+    "key_id": "inventory-key",
+    "caller": "inventory/writer",
+    "trusted_caller": "inventory/writer",
+    "action": "s3:PutObject",
+    "source_ip": "10.42.12.17",
+    "endpoint_actions": [
+      "s3:PutObject"
+    ],
+    "key_access": {
+      "key_id": "inventory-key",
+      "actions": [
+        "kms:GenerateDataKey"
+      ]
+    },
+    "identity_action": "s3:PutObject"
+  },
+  "reader": {
+    "issued_at": 0,
+    "expires_at": 900,
+    "now": 100,
+    "object_key": "inventory/orders/2030-01-01T12:00:00Z/a1.txt",
+    "endpoint": "vpce-inventory",
+    "approved_endpoint": "vpce-inventory",
+    "endpoint_ip": "10.42.32.8",
+    "forward_routes": {
+      "10.42.0.0/16": "local"
+    },
+    "return_routes": {
+      "10.42.0.0/16": "local"
+    },
+    "identity_prefixes": [
+      "inventory/orders/"
+    ],
+    "bucket_denied_prefixes": [
+      "inventory/orders/quarantine/"
+    ],
+    "key_id": "inventory-key",
+    "caller": "inventory/reader",
+    "trusted_caller": "inventory/reader",
+    "action": "s3:GetObject",
+    "source_ip": "10.42.11.23",
+    "endpoint_actions": [
+      "s3:GetObject"
+    ],
+    "key_access": {
+      "key_id": "inventory-key",
+      "actions": [
+        "kms:Decrypt"
+      ]
+    },
+    "identity_action": "s3:GetObject"
+  }
+}

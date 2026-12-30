@@ -24,10 +24,16 @@ class Page(HTMLParser):
         self.links = []
         self.modules = []
         self.turns = []
+        self.intensive = []
+        self.in_intensive = False
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "div" and values.get("id") == "intensive-contents":
+            self.in_intensive = True
+        if self.in_intensive and tag == "a":
+            self.intensive.append(values["href"])
         if ident := values.get("id"):
             self.ids[ident] += 1
         if tag == "article" and "data-week" in values:
@@ -37,6 +43,10 @@ class Page(HTMLParser):
         for key in ("href", "src"):
             if values.get(key):
                 self.links.append((values[key], "data-sibling" in values))
+
+    def handle_endtag(self, tag):
+        if tag == "div":
+            self.in_intensive = False
 
 
 class Site(unittest.TestCase):
@@ -49,6 +59,8 @@ class Site(unittest.TestCase):
         self.assertEqual("".join(row[1] for row in rows), "66+6666+77+7+777+7")
         page = Page(ROOT / "index.html")
         self.assertEqual(page.modules, [row[:2] for row in rows])
+        intensive = sorted((row for row in rows if row[1] != "+"), key=lambda row: row[1])
+        self.assertEqual(page.intensive, ["#" + row[0] for row in intensive])
         self.assertEqual(page.turns, ["#" + item for item in ids[1:] + ["integrated"]])
         for chapter in ids:
             self.assertIn(chapter.lower() + "-lab", page.ids)
@@ -72,6 +84,24 @@ class Site(unittest.TestCase):
                     if url.fragment:
                         ids = page.ids if path == source else Page(path).ids
                         self.assertIn(unquote(url.fragment), ids)
+
+
+    def test_standard_c_clone_url(self):
+        link = "../c-learn/lessons/29-file-records.html#record-contract"
+        self.assertIn((link, True), Page(ROOT / "index.html").links)
+        reference = ROOT.parent / "c-learn/lessons/29-file-records.html"
+        if not reference.is_file():
+            reference = ROOT.parent / "C-lern/lessons/29-file-records.html"
+        if not reference.is_file():
+            return  # The optional sibling is not needed to build.
+        with TemporaryDirectory() as directory:
+            base = Path(directory) / "aws-learn"
+            base.mkdir()
+            url = urlsplit(link)
+            target = base / url.path
+            target.parent.mkdir(parents=True)
+            target.write_bytes(reference.read_bytes())
+            self.assertIn(url.fragment, Page(target).ids)
 
 
 class Experiments(unittest.TestCase):
@@ -143,15 +173,25 @@ class Experiments(unittest.TestCase):
         call.assert_called_once()
         self.assertEqual(call.call_args.args[0][-2:], ["sts", "get-caller-identity"])
 
+    def test_layered_repair_cli(self):
+        self.assertEqual(self.cli("capstone.py", "07", "--probe")["trace"][-1]["boundary"], "transport")
+        repair = ("--restore", "return_routes")
+        still_denied = self.cli("capstone.py", "07", "--probe", *repair)
+        self.assertFalse(still_denied["allowed"])
+        self.assertEqual(still_denied["trace"][-1]["boundary"], "key")
+        verified = self.cli("capstone.py", "07", "--verify", *repair, "--restore", "key_access")
+        self.assertTrue(verified["delivery_gate"])
+        self.assertEqual(verified["unrelated_prefix"]["trace"][-1]["boundary"], "object")
+
     def test_replay_and_capstone(self):
         self.assertEqual(replay(), {"keys": 10, "total": 55, "identical_retries": 3, "conflicts": []})
         self.assertEqual(self.cli("replay.py", "--conflict"),
-                         {"keys": 10, "total": 55, "identical_retries": 3, "conflicts": ["source-1@12:00Z"]})
+                         {"keys": 10, "total": 55, "identical_retries": 3, "conflicts": ["source-1@2030-01-01T12:00:00Z"]})
         for case in ("baseline", "route", "key", "zone", "combined", "repair"):
             with self.subTest(case=case):
                 self.assertEqual(self.cli("capstone.py", case)["delivery_gate"], case in {"baseline", "repair"})
-        self.assertTrue(self.cli("capstone.py", "key")["put"])
-        self.assertFalse(self.cli("capstone.py", "key")["reader_decrypt"])
+        self.assertTrue(self.cli("capstone.py", "key")["writer"]["allowed"])
+        self.assertFalse(self.cli("capstone.py", "key")["reader"]["allowed"])
 
 
 if __name__ == "__main__":

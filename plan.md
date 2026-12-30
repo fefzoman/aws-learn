@@ -1,36 +1,55 @@
-# Implementation and acceptance
+# AWS upgrade verification ledger
 
-The checkout started with only the brief and curriculum. The two sources agree: all 18 IDs, weeks, subjects and outcomes are unchanged. The reader brings professional Python, SQL, data/platform operations, Linux networking, basic IAM, containers and EKS experience. No sibling repo, Terraform runtime or AWS login is required. Numbered weeks form the intensive path; nothing required depends solely on a + lesson.
+Start with [AWS01](index.html#AWS01). The intensive route uses AWS01, 02, 04–07 in
+Week 6, then AWS09, 10, 12, 14–16, 18 in Week 7. The full route retains all 18.
+Use the same request worksheet in Week 6 and append ledger, independent
+delivery and recovery evidence in Week 7. All verification below is local.
 
-| Chapter (stable index fragment) | Entry knowledge | Accepted local evidence and retest question | Next external validation |
-|---|---|---|---|
-| [AWS01](index.html#AWS01) | Stated prerequisites | 12/0 → 8/4 → 12/0; which dependencies survive A? | Timed independent delivery with one zone unavailable |
-| [AWS02](index.html#AWS02) | 01 | Issued session cannot sign an allowed Put after expiry; which policy vetoes wrong egress? | Real temporary caller, refresh, exact object allow/deny |
-| [AWS03](index.html#AWS03) | 02 | Role allow below ceiling, blocked by guardrail, then grant removed; can a ceiling grant access? | Isolated canary OU and audit custody |
-| [AWS04](index.html#AWS04) | 01 | Local forward and blackholed return; does /0 override /24? | Effective subnet/attachment routes both ways |
-| [AWS05](index.html#AWS05) | 04 | Endpoint restores only S3; does STS use that route? | Observed S3 and remaining egress paths per AZ |
-| [AWS06](index.html#AWS06) | 04–05 | SG allows reply but ACL denies 49152; what about port 62001? | Actual flow tuple and allocator range |
-| [AWS07](index.html#AWS07) | 04–06 | DNS stays steady while target A fails; does readiness prove freshness? | Private DNS, listener, health reasons, consumer read |
-| [AWS08](index.html#AWS08) | 01, 07 | Failed bootstrap prevents retirement; can EC2-only health authorize replacement? | Canary refresh, drain, functional rollback |
-| [AWS09](index.html#AWS09) | 01–02, 05 | Exact valid file; duplicate fixture fails; do good bytes at 12:10 pass? | Encrypted Put/read and exact interval witness |
-| [AWS10](index.html#AWS10) | 01–02, 04–07, 09 | Four desired, one pending on B IP pressure; is fallback to A equivalent? | Constrained placement and actual role from each platform |
-| [AWS11](index.html#AWS11) | 02, 09 | Concurrency cap trades exhaustion for backlog; what if two connections are held per invocation? | Burst, retry age and destination delivery |
-| [AWS12](index.html#AWS12) | 01, 04, 06, 09 | Stale pool fails; ten SQLite keys sum to 55, three repeats and one conflict; which writes need PITR replay? | RDS reconnect and restore with commit ambiguity |
-| [AWS13](index.html#AWS13) | 09; 11 optional | Deleted queue cannot replay two retained keys; what if offset 2 aged out? | Retention, checkpoint and replay under load |
-| [AWS14](index.html#AWS14) | 02, 07, 09–12 (11 optional) | Request ID mismatch breaks audit join, not outcome; is a missing event proof? | Data event coverage, monitor missing-data behavior |
-| [AWS15](index.html#AWS15) | 02, 09, 12, 14 | Version label and DB mismatch prevent fresh login; does moving a label suffice? | Fresh login after rotation/rollback; exact encrypted access |
-| [AWS16](index.html#AWS16) | 01, 09–10, 12, 14–15 | 540 passes; 600 and a lost key fail; 21 vs. 22 misses; what if validation finishes at 600? | Rehearse timed replay and measure recovery point |
-| [AWS17](index.html#AWS17) | 02–07 (03 optional) | Valid DNS and forward route do not restore return traffic; does AssumeRole imply S3 access? | Resolver, two directions and cross-account requests |
-| [AWS18](index.html#AWS18) | 01, 05, 09–10, 12, 14, 16 | Three synthetic totals; workbench covers reset, unknown and invalid inputs; do doubled logs reverse ranking? | Dated regional rates and observed billing dimensions |
-| [Integrated](index.html#integrated) | Core path | Separate and combined route, key and zone faults fail; repaired scenario passes. Live results are never inferred. | Owned disposable environment only; see the opt-in protocol |
+| ID | Mechanism | Authored path | Changed case | Reusable evidence | Verification |
+|---|---|---|---|---|---|
+| AWS01 | AZ dependencies/capacity | [lesson](chapters/AWS01.html) | B survives but only A owns egress | Surviving slots and B dependency probes | CLI; dependency extension on paper |
+| AWS02 | Trust, STS, service authorization | [lesson](chapters/AWS02.html) | Wrong caller and session expiry | Ordered trace, object and first stop | CLI and per-field tests |
+| AWS03 | Account guardrails | [lesson](chapters/AWS03.html) | Workload log delete vs archive custody | Same action and actor under changed ceiling | CLI; archive extension on paper |
+| AWS04 | Directional longest prefix | [lesson](chapters/AWS04.html) | Default cannot override reply blackhole | Both table selections | CLI and structured return-path test |
+| AWS05 | Gateway vs interface path | [lesson](chapters/AWS05.html) | NAT loss; private DNS changes endpoint address | S3 path and failed external control | CLI; interface trace fixture |
+| AWS06 | Stateful SG vs stateless ACL | [lesson](chapters/AWS06.html) | Earlier deny overrides ephemeral-port allow | Reverse tuple and first matching rule | CLI; ordered rule extension on paper |
+| AWS07 | DNS, ALB and target | [lesson](chapters/AWS07.html) | Correct frontend, wrong probe port | DNS/target contrast and tickets 01–03 | CLI and blind-case tests |
+| AWS08 | Bootstrap, warm-up and drain | [lesson](chapters/AWS08.html) | Functional evidence arrives after warm-up | Ready count and safe retirement | CLI; canary timeline on paper |
+| AWS09 | Publication and byte contract | [lesson](chapters/AWS09.html) | Valid bytes from wrong attempt | Body verdict apart from delivery verdict | CLI and byte/time tests |
+| AWS10 | Workload vs node ownership | [lesson](chapters/AWS10.html) | Pod IP exhaustion in B | Caller, IP and placement constraint | CLI; ENI/caller exercise |
+| AWS11 | Event age and concurrency | [lesson](chapters/AWS11.html) | Last batch exceeds 180 s age cap | Slot budget and idempotent retry | CLI; burst timing on paper |
+| AWS12 | Failover and ambiguous commit | [lesson](chapters/AWS12.html) | Commit reply lost during promotion | Ten keys, 55, three retries, one conflict | CLI and SQLite tests |
+| AWS13 | Queue visibility vs stream offsets | [lesson](chapters/AWS13.html) | Redelivery at +31 s before commit | Durable effect and replay position | CLI; visibility example on paper |
+| AWS14 | Audit/metric evidence join | [lesson](chapters/AWS14.html) | Miss without matching request ID | Unknown link and versioned witness | CLI and exchange tests |
+| AWS15 | Key scope and secret rollback | [lesson](chapters/AWS15.html) | Writer valid, reader denied; version mismatch | Scoped decrypt, negative read, fresh login | Layered trace and rollback tests |
+| AWS16 | RTO, RPO and freshness | [lesson](chapters/AWS16.html) | Incomplete lean recovery at deadline | Stage deltas, lost coverage and first fresh UTC | Timestamp and zone gate tests |
+| AWS17 | Forwarded DNS and propagation | [lesson](chapters/AWS17.html) | DNS works but reply route missing | Account owners, routes and separate auth | CLI; ownership exercise on paper |
+| AWS18 | Fixed/marginal cost | [lesson](chapters/AWS18.html) | Break-even moves with transfer/retention | Priced alternatives and exclusions | CLI; threshold worked numerically |
 
-## Review ledger
+## Cross-course and assessment checks
 
-- **First vertical slice:** built AWS01, ran the three CLI commands and checked 12/0, 8/4 and 12/0 before authoring AWS02–AWS18. Fixed reserve is an input, not a capacity measurement.
-- **Learner retrace:** start from the delivery contract and distinguish infrastructure health from independent correctness. Follow AWS02 trust/identity before AWS05 endpoint veto, AWS04 routes before AWS06 filtering and AWS07 listeners, AWS09 publication before AWS12 retries and AWS15 access, and AWS12/14/15 evidence before AWS16 recovery. Optional AWS03/08/11/13/17 provide extensions, not unstated prerequisites. Transfer questions above were reread against their worked answers and output contracts. This is editorial review, not a human learner trial.
-- **Visual inventory:** AWS01 containment and shared dependencies use a labeled topology; AWS16 uses a custom common-scale diagram with a strict deadline and serial stages. AWS02 and AWS04 need decision/comparison tables, not authorization or routing flowcharts pretending to be full evaluators. AWS05/09/10/13 compare independent operational dimensions; AWS03/06/07/08/11/12/14/15/17 use worked transitions or packet tuples because the important change is a decision or state, not additional geometry. AWS18 uses a declarative calculator for the variable network-cost comparison. Capstone evidence is tabular, not a second competing architecture.
-- **Sibling sources:** checked Linux theming, process/socket teaching and exercises; Kubernetes listener/lab progression; SRE shell, resume/storage behavior and setup; C byte/EOF contract. C lives at `../C-lern` on this machine, not `../c-learn`. Relative links target the inspected exact anchors. Pinned hosted fallbacks are not supplied because public remotes at verified snapshots were not established. All core content is local and original.
-- **Implementation wiring:** curriculum → stable article IDs, week index and full-order links; fragments → checked-in index; Python experiments → independent CLI output tests; tracker → namespaced state, validation and explicit export/import. Reviewed the connected code and preserved required failure handling. The workbench is built with the installed HTML Compose builder and committed self-contained.
-- **Versions:** Python 3.13.18, Node 22.24.0, Chrome 159.0.8154.113. Official AWS docs support service behavior; synthetic units are not cloud prices and model time is not observed latency.
-- **Acceptance boundary:** local dry evidence only. Do not infer AWS policy evaluation, latency, pricing or failover from the models. The optional guarded S3 smoke and full live protocol remain unexecuted; no AWS infrastructure was contacted or changed by a lab. The next learner task is AWS01: predict unserved work before running the zone-loss model.
-- **Final local run:** `make build` and `make verify` passed (7 Python test methods including all 54 model CLI invocations, 6 capstone states, replay and mocked live-account gate; 3 Node tracker tests). An exact copied fixture with a duplicate returned exit 1 as intended. HTML Compose checks passed (30 objects and two SVGs); inspected both figure layouts with desktop and 390px-width previews and local scroll. Chrome reported 160 course and 64 workbench checks at 1440/390px, with no failures. Browser checks include theme switching, direct anchors, full-course navigation, resume, mobile menu, week filtering, disclosure and initiating export. Tracker upload round-trip, malformed backup handling and storage fallback were verified with a local DOM/storage test double, not the native browser file chooser; keyboard/focus checks are smoke, not a full assistive technology audit.
+- Installed Terraform fragments are lowercase tf09 and tf14; installed
+  Observability and Distributed Systems fragments are uppercase OBS17 and
+  DS21. The installed legacy-named C checkout supplies lesson 29's exact
+  record-contract fragment; a disposable fixture exercises the standard
+  c-learn clone path. No sibling is required to build.
+- The [blind cases](index.html#blind-cases) use ordered offline gates and a
+  separate answer key. The [runbook](index.html#timed-runbook) uses supplied UTC
+  timestamps and illustrative costs. No live AWS, actual cryptography,
+  latency, pricing or failover is inferred from these fixtures.
+- Rerun make build then make verify. Browser commands are in README.
+  Backups use the original v1 schema; the route preference lives separately
+  in browser storage. The native file chooser is not required to run the
+  backup compatibility tests.
+
+## Final local run
+
+- make build, make verify and git diff --check passed. The suite ran 16 Python
+  tests (including the 54 model CLI cases) and four Node tracker tests.
+  Ticket 07 stopped at transport, then at key after only the route repair;
+  the full repair passed with the unrelated prefix still denied at object.
+- Chrome desktop (1440 px) and mobile (390 px): 260 of 262 course checks
+  passed. The two failures were the same absent optional c-learn clone link,
+  once per viewport. The workbench passed all 64 checks. The browser test covered mode changes,
+  Resume across page loads, Next/Previous links, theme, mobile menu and
+  keyboard focus. The tracker test double covered v1 backup import.

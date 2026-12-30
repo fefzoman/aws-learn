@@ -1,0 +1,85 @@
+{
+  "01": {
+    "actor": "writer",
+    "inputs": {
+      "caller": "default/worker"
+    },
+    "observations": [
+      "credential provider: no session returned",
+      "publisher: no signed request ID"
+    ]
+  },
+  "02": {
+    "actor": "writer",
+    "inputs": {
+      "now": 900
+    },
+    "observations": [
+      "credential provider: session cached",
+      "publisher: request rejected; request ID p02"
+    ]
+  },
+  "03": {
+    "actor": "reader",
+    "inputs": {
+      "return_routes": {
+        "10.42.0.0/16": "local",
+        "10.42.11.0/24": "blackhole"
+      }
+    },
+    "observations": [
+      "publisher: Put acknowledged",
+      "reader: connection deadline; no HTTP response"
+    ]
+  },
+  "04": {
+    "actor": "reader",
+    "inputs": {
+      "endpoint_actions": []
+    },
+    "observations": [
+      "publisher: Put acknowledged",
+      "reader: TLS connected, HTTP 403; no matching data event in supplied sample"
+    ]
+  },
+  "05": {
+    "actor": "reader",
+    "inputs": {
+      "object_key": "inventory/customers/2030-01-01T12:00:00Z/a1.txt"
+    },
+    "observations": [
+      "publisher: Put acknowledged under inventory/orders/",
+      "reader: TLS connected, HTTP 403"
+    ]
+  },
+  "06": {
+    "actor": "reader",
+    "inputs": {
+      "key_access": {
+        "key_id": "inventory-key",
+        "actions": []
+      }
+    },
+    "observations": [
+      "publisher: Put acknowledged",
+      "reader: TLS connected, HTTP 403"
+    ]
+  },
+  "07": {
+    "actor": "reader",
+    "inputs": {
+      "return_routes": {
+        "10.42.0.0/16": "local",
+        "10.42.11.0/24": "blackhole"
+      },
+      "key_access": {
+        "key_id": "inventory-key",
+        "actions": []
+      }
+    },
+    "observations": [
+      "publisher: Put acknowledged",
+      "reader: connection deadline; no HTTP response"
+    ]
+  }
+}

@@ -13,16 +13,21 @@ def course():
         (ROOT / "CURRICULUM.md").read_text(), re.M)]
 
 
+def contents_list(rows):
+    return "<ol>" + "".join(
+        f'<li data-week="{week}"><a href="#{key}">{key} · {escape(title)}</a> <small>({week})</small></li>'
+        for key, week, title, _ in rows
+    ) + "</ol>"
+
+
 def render():
     rows = course()
     contents = []
     for group, subset in (("Boundaries and request paths", rows[:7]),
                           ("Compute, data and delivery", rows[7:13]),
                           ("Operations, recovery and cost", rows[13:])):
-        links = "".join(f'<li data-week="{week}"><a href="#{key}">{key} · {escape(title)}</a>'
-                        f' <small>({week})</small></li>'
-                        for key, week, title, _ in subset)
-        contents.append(f"<h3>{group}</h3><ol>{links}</ol>")
+        contents.append(f"<h3>{group}</h3>{contents_list(subset)}")
+    intensive = sorted((row for row in rows if row[1] != "+"), key=lambda row: row[1])
     pages = []
     for index, (key, week, title, outcome) in enumerate(rows):
         previous = rows[index-1][0] if index else "home"
@@ -31,12 +36,13 @@ def render():
         pages.append(f'<article id="{key}" data-week="{week}" data-title="{escape(title, quote=True)}">'
                      f'<p class="eyebrow">{key} · {"Further study" if week == "+" else "Week " + week}</p>'
                      f'{fragment}<p><strong>Outcome:</strong> {escape(outcome)}</p>'
-                     f'<nav class="turn" aria-label="{key} navigation"><a href="#{previous}">← Previous</a>'
+                     f'<nav class="turn" aria-label="{key} navigation"><a href="#{previous}" data-prev>← Previous</a>'
                      f'<a href="#{upcoming}" data-next>Next →</a><a href="#contents">Contents</a><a href="#tracker" data-track="{key}">Record evidence</a>'
                      '</nav></article>')
     shell = (ROOT / "assets/shell.html").read_text()
     capstone = ROOT / "chapters/integrated.html"
     return (shell.replace("<!--CONTENTS-->", "\n".join(contents))
+            .replace("<!--INTENSIVE-->", contents_list(intensive))
             .replace("<!--CHAPTERS-->", "\n".join(pages))
             .replace("<!--INTEGRATED-->", capstone.read_text()))
 

@@ -7,7 +7,7 @@ def replay(conflict=False):
     db = sqlite3.connect(":memory:")
     try:
         db.execute("CREATE TABLE ledger (opportunity TEXT PRIMARY KEY, amount INTEGER NOT NULL)")
-        inputs = [(f"source-{i}@12:00Z", i) for i in range(1, 11)]
+        inputs = [(f"source-{i}@2030-01-01T12:00:00Z", i) for i in range(1, 11)]
         attempts = inputs + inputs[:3] + ([(inputs[0][0], 99)] if conflict else [])
         repeats = 0
         conflicts = []
